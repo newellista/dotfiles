@@ -41,7 +41,7 @@ json=$(openusage claude 2>/dev/null)
 # to the consumption pool (Enterprise only exposes extraUsage).
 read -r pct used limit unit < <(
   jq -r '
-    (.providers.claude.resources // {})
+    ([.providers | to_entries[] | select(.key | startswith("claude")) | .value.resources] | first // {})
     | (.session? // .weekly? // .extraUsage? // .[]?)
     | select(. != null)
     | [ ((.utilization // 0) * 100 | round),
